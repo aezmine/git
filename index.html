@@ -1,1 +1,179 @@
-asdasd
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaysia Weather - Dark Edition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade { animation: fadeIn 0.3s ease-out forwards; }
+        
+        /* Custom scrollbar for the dropdown */
+        select::-webkit-scrollbar { width: 8px; }
+        select::-webkit-scrollbar-track { background: #1e293b; }
+        select::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-200 min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-md bg-[#1e293b] rounded-3xl shadow-2xl border border-slate-700/50 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="p-6 bg-gradient-to-br from-indigo-600 to-blue-700">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-xl font-bold tracking-tight text-white">Weather MY</h1>
+                <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-semibold text-white backdrop-blur-md">LIVE</span>
+            </div>
+            
+            <!-- Location Selector -->
+            <div class="relative">
+                <select id="location-select" class="w-full bg-slate-900/40 border border-white/20 text-white rounded-2xl px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer backdrop-blur-sm transition-all">
+                    <optgroup label="Terengganu" class="bg-slate-800 text-white">
+                        <option value="5.39,103.08">Gong Badak / UMT</option>
+                        <option value="5.33,103.14">Kuala Terengganu</option>
+                        <option value="4.23,103.42">Kemaman</option>
+                    </optgroup>
+                    <optgroup label="Central & West" class="bg-slate-800 text-white">
+                        <option value="3.14,101.69">Kuala Lumpur</option>
+                        <option value="2.92,101.69">Putrajaya</option>
+                        <option value="3.07,101.51">Shah Alam</option>
+                        <option value="2.18,102.25">Melaka City</option>
+                    </optgroup>
+                    <optgroup label="North" class="bg-slate-800 text-white">
+                        <option value="5.41,100.33">George Town, Penang</option>
+                        <option value="4.59,101.07">Ipoh, Perak</option>
+                        <option value="6.12,100.36">Alor Setar, Kedah</option>
+                        <option value="6.44,100.20">Kangar, Perlis</option>
+                        <option value="6.35,99.80">Langkawi</option>
+                    </optgroup>
+                    <optgroup label="East Coast" class="bg-slate-800 text-white">
+                        <option value="6.12,102.24">Kota Bharu, Kelantan</option>
+                        <option value="3.80,103.32">Kuantan, Pahang</option>
+                        <option value="3.48,102.41">Temerloh, Pahang</option>
+                    </optgroup>
+                    <optgroup label="South" class="bg-slate-800 text-white">
+                        <option value="1.49,103.74">Johor Bahru</option>
+                        <option value="2.72,101.94">Seremban, N. Sembilan</option>
+                        <option value="1.85,102.93">Batu Pahat</option>
+                    </optgroup>
+                    <optgroup label="East Malaysia (Borneo)" class="bg-slate-800 text-white">
+                        <option value="1.55,110.34">Kuching, Sarawak</option>
+                        <option value="4.39,113.99">Miri, Sarawak</option>
+                        <option value="2.30,111.83">Sibu, Sarawak</option>
+                        <option value="5.98,116.07">Kota Kinabalu, Sabah</option>
+                        <option value="5.83,118.11">Sandakan, Sabah</option>
+                        <option value="4.24,117.88">Tawau, Sabah</option>
+                        <option value="5.28,115.24">Labuan</option>
+                    </optgroup>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-white">
+                    <svg class="w-5 h-5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Stats Display -->
+        <div class="p-8">
+            <div id="loader" class="flex flex-col items-center justify-center py-12 space-y-4">
+                <div class="w-10 h-10 border-4 border-slate-700 border-t-blue-500 rounded-full animate-spin"></div>
+                <p class="text-slate-400 text-sm animate-pulse">Syncing data...</p>
+            </div>
+
+            <div id="weather-ui" class="hidden animate-fade">
+                <div class="text-center mb-10">
+                    <div id="w-emoji" class="text-7xl mb-6 drop-shadow-xl">--</div>
+                    <div class="flex items-center justify-center">
+                        <span id="w-temp" class="text-6xl font-black text-white">--</span>
+                        <span class="text-3xl font-light text-slate-400 ml-2">°C</span>
+                    </div>
+                    <p id="w-desc" class="text-indigo-400 font-semibold tracking-widest uppercase text-sm mt-2">--</p>
+                </div>
+
+                <!-- Detailed Metrics Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Wind Speed</p>
+                        <p id="w-wind" class="text-lg font-medium text-slate-200">-- km/h</p>
+                    </div>
+                    <div class="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/50">
+                        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Timezone</p>
+                        <p class="text-lg font-medium text-slate-200">MYT (UTC+8)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="error-ui" class="hidden text-center py-10 text-red-400">
+                <p>Connection lost. Check your internet.</p>
+                <button onclick="location.reload()" class="mt-4 px-4 py-2 bg-slate-700 rounded-lg text-sm text-white">Retry</button>
+            </div>
+        </div>
+
+        <footer class="p-6 text-center border-t border-slate-800">
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest font-medium">Data sourced from Open-Meteo</p>
+        </footer>
+    </main>
+
+    <script>
+        const locationSelect = document.getElementById('location-select');
+        const loader = document.getElementById('loader');
+        const weatherUi = document.getElementById('weather-ui');
+        const errorUi = document.getElementById('error-ui');
+
+        function getWeatherContext(code) {
+            const map = {
+                0: ["☀️", "Clear Skies"],
+                1: ["🌤️", "Mainly Clear"],
+                2: ["⛅", "Partly Cloudy"],
+                3: ["☁️", "Overcast"],
+                45: ["🌫️", "Foggy"],
+                51: ["🌦️", "Light Drizzle"],
+                61: ["🌧️", "Slight Rain"],
+                63: ["🌧️", "Moderate Rain"],
+                65: ["🌧️", "Heavy Rain"],
+                80: ["🌦️", "Rain Showers"],
+                95: ["⛈️", "Thunderstorm"],
+                99: ["⛈️", "Severe Storm"]
+            };
+            return map[code] || ["🌡️", "Cloudy"];
+        }
+
+        async function updateWeather() {
+            const [lat, lon] = locationSelect.value.split(',');
+            
+            loader.classList.remove('hidden');
+            weatherUi.classList.add('hidden');
+            errorUi.classList.add('hidden');
+
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=Asia%2FKuala_Lumpur`);
+                if (!res.ok) throw new Error();
+                
+                const data = await res.json();
+                const current = data.current_weather;
+                const [emoji, status] = getWeatherContext(current.weathercode);
+
+                document.getElementById('w-emoji').textContent = emoji;
+                document.getElementById('w-temp').textContent = Math.round(current.temperature);
+                document.getElementById('w-desc').textContent = status;
+                document.getElementById('w-wind').textContent = `${current.windspeed} km/h`;
+
+                loader.classList.add('hidden');
+                weatherUi.classList.remove('hidden');
+            } catch (err) {
+                loader.classList.add('hidden');
+                errorUi.classList.remove('hidden');
+            }
+        }
+
+        locationSelect.addEventListener('change', updateWeather);
+        // Initial load
+        window.addEventListener('DOMContentLoaded', updateWeather);
+    </script>
+</body>
+</html>
